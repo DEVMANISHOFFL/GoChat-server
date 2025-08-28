@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"time"
@@ -151,11 +152,20 @@ func (s *Service) DeleteMessage(roomID, msgID, userID gocql.UUID, reason string)
 	}, nil
 }
 
-func (s *Service) EnsureDM(a, b gocql.UUID) (gocql.UUID, bool, error) {
-	if a == b {
+// func (s *Service) EnsureDM(a, b gocql.UUID) (gocql.UUID, bool, error) {
+// 	if a == b {
+// 		return gocql.UUID{}, false, errors.New("cannot DM yourself")
+// 	}
+// 	return s.Repo.EnsureDM(a, b)
+// }
+
+func (s *Service) EnsureDM(ctx context.Context, me gocql.UUID, peer gocql.UUID) (roomID gocql.UUID, created bool, err error) {
+	// guard: cannot DM yourself
+	if me == peer {
 		return gocql.UUID{}, false, errors.New("cannot DM yourself")
 	}
-	return s.Repo.EnsureDM(a, b)
+	// delegate to repository (idempotent)
+	return s.Repo.EnsureDM(me, peer)
 }
 
 func (s *Service) IsParticipant(roomID, userID gocql.UUID) (bool, error) {

@@ -232,3 +232,5 @@ func (r *Repository) RoomHasParticipants(roomID gocql.UUID) (bool, error) {
 	}
 	return err == nil, err
 }
+
+
